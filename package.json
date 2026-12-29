@@ -1,0 +1,80 @@
+{
+  "name": "filesense-ai",
+  "version": "1.0.0",
+  "description": "Intelligent File Management & Storage Optimization — Desktop Application by Mashal Khan",
+  "author": "Mashal Khan",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:backend": "python -m PyInstaller --noconfirm --clean --onefile --name filesense-backend --distpath backend-dist --workpath build-pyinstaller --specpath build-pyinstaller --hidden-import=openpyxl --hidden-import=reportlab --hidden-import=send2trash --hidden-import=pandas --hidden-import=sqlite3 --hidden-import=flask --collect-submodules=reportlab backend/app.py",
+    "build:win": "npm run build:backend && node node_modules/electron-builder/cli.js --win",
+    "build:portable": "node node_modules/electron-builder/cli.js --win portable",
+    "build:nsis": "node node_modules/electron-builder/cli.js --win nsis",
+    "test:api": "python scripts/test_api.py"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mashalkhan.filesenseai",
+    "productName": "FileSense AI",
+    "copyright": "Copyright © 2026 Mashal Khan",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend-dist/filesense-backend.exe",
+        "to": "backend/filesense-backend.exe"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "FileSense-AI-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FileSense AI",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "include": "build/installer.nsh",
+      "artifactName": "FileSense-AI-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "FileSense-AI-Portable.exe"
+    }
+  }
+}

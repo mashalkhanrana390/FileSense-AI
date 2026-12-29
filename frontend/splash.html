@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FileSense AI — Starting...</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #831843 0%, #9f1239 55%, #be123c 100%);
+      color: #ffffff;
+      font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      border-radius: 24px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .card { text-align: center; padding: 36px 44px; }
+    .logo { width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 22px; box-shadow: 0 12px 28px rgba(0,0,0,0.28); animation: float 2.4s ease-in-out infinite; }
+    h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
+    .tagline { font-size: 12.5px; color: rgba(255,255,255,0.82); margin-bottom: 24px; }
+    .bar { width: 236px; height: 5px; background: rgba(255,255,255,0.24); border-radius: 99px; margin: 0 auto 14px; overflow: hidden; }
+    .bar-fill { width: 42%; height: 100%; background: #ffffff; border-radius: 99px; animation: slide 1.3s ease-in-out infinite; }
+    .status { font-size: 12px; color: rgba(255,255,255,0.82); }
+    .dev { margin-top: 18px; font-size: 11px; color: rgba(255,255,255,0.68); }
+    @keyframes slide { 0% { transform: translate3d(-110%,0,0); } 100% { transform: translate3d(250%,0,0); } }
+    @keyframes float { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-4px,0); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="assets/images/logo.svg" class="logo" alt="FileSense AI" />
+    <h1>FileSense AI</h1>
+    <div class="tagline">Intelligent File Management &amp; Storage Optimization</div>
+    <div class="bar"><div class="bar-fill"></div></div>
+    <div class="status">Initializing secure Python engine...</div>
+    <div class="dev">Version 1.0.0 &bull; Mashal Khan Studio</div>
+  </div>
+</body>
+</html>

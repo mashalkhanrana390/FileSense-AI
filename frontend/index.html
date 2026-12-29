@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileSense AI — Intelligent File Management</title>
+  <link rel="icon" type="image/x-icon" href="assets/images/logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <!-- Chart.js (uses local vendor if present, falls back to CDN cleanly) -->
+  <script src="assets/vendor/chart.umd.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js'"></script>
+</head>
+<body>
+  <!-- Custom Frameless Desktop Title Bar -->
+  <header class="titlebar">
+    <div class="titlebar-brand">
+      <img src="assets/images/logo.svg" alt="FileSense AI" class="titlebar-logo" />
+      <span>FileSense AI</span>
+      <span class="titlebar-tag">— Intelligent File Management &amp; Storage Optimization</span>
+    </div>
+    <div class="titlebar-right">
+      <div class="status-pill" id="backend-status-pill" title="Local Flask backend connection">
+        <span class="status-dot"></span>
+        <span id="backend-status-text">Engine Online</span>
+      </div>
+      <div class="win-controls">
+        <button class="win-btn" id="btn-theme-quick" title="Toggle Dark/Light Theme" aria-label="Toggle Theme"></button>
+        <button class="win-btn" id="btn-win-min" title="Minimize" aria-label="Minimize"></button>
+        <button class="win-btn" id="btn-win-max" title="Maximize" aria-label="Maximize"></button>
+        <button class="win-btn close" id="btn-win-close" title="Close" aria-label="Close"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation (All 12 Sections) -->
+    <aside class="sidebar">
+      <div class="sidebar-hero">
+        <img src="assets/images/logo.svg" alt="Logo" />
+        <div class="sidebar-hero-text">
+          <h1>FileSense AI</h1>
+          <span>v1.0.0 &bull; Mashal Khan</span>
+        </div>
+      </div>
+
+      <input type="text" class="sidebar-search" id="sidebar-search" placeholder="Search tools..." aria-label="Search tools" />
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <button class="nav-item active" data-page="dashboard"></button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Smart Tools</div>
+        <button class="nav-item" data-page="organizer"></button>
+        <button class="nav-item" data-page="duplicates"></button>
+        <button class="nav-item" data-page="large-files"></button>
+        <button class="nav-item" data-page="storage"></button>
+        <button class="nav-item" data-page="search"></button>
+        <button class="nav-item" data-page="renamer"></button>
+        <button class="nav-item" data-page="backup"></button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Insights &amp; System</div>
+        <button class="nav-item" data-page="reports"></button>
+        <button class="nav-item" data-page="history"></button>
+        <button class="nav-item" data-page="settings"></button>
+        <button class="nav-item" data-page="about"></button>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>Active Workspace</span>
+        <strong id="sidebar-active-folder" title="Selected folder">No folder selected</strong>
+        <div class="sidebar-profile">
+          <div class="sidebar-avatar">MK</div>
+          <div style="min-width:0;">
+            <strong style="display:block;font-size:12px;">Mashal Khan</strong>
+            <span style="font-size:10.5px;opacity:.75;">Developer &bull; Admin</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Global Progress Banner -->
+      <div class="progress-bar-wrap" id="global-progress">
+        <div class="progress-top">
+          <div class="progress-label">
+            <span class="spinner"></span>
+            <span id="progress-message">Working...</span>
+          </div>
+          <div class="flex-gap">
+            <span class="badge badge-cyan tabular" id="progress-percent">0%</span>
+            <button class="btn btn-sm btn-danger" id="btn-cancel-job">Cancel</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill animated" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- 1. DASHBOARD -->
+      <section class="page-view active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2 id="dash-greeting">Good afternoon, Mashal</h2>
+            <p>FileSense AI — Real-time storage telemetry, duplicate insights, and quick file operations.</p>
+          </div>
+          <div class="page-actions">
+            <div class="folder-picker" style="width: 300px;">
+              <input type="text" class="input" id="dash-folder" placeholder="Select folder to scan..." />
+              <button class="btn btn-sm" id="dash-browse">Browse</button>
+            </div>
+            <button class="btn btn-sm" data-goto="history">Activity Log</button>
+            <button class="btn btn-primary" id="dash-scan-btn">+ Scan Folder</button>
+          </div>
+        </div>
+
+        <!-- Hero Wine Banner + 7-Day Calendar & Events -->
+        <div class="studio-hero-grid">
+          <div class="wine-banner">
+            <div class="wine-banner-copy">
+              <h3 id="hero-headline">Your storage overview is ready, Mashal</h3>
+              <p id="hero-sub">Select a folder and scan to calculate storage health, duplicate waste, and optimization opportunities.</p>
+              <div class="flex-gap">
+                <button class="btn btn-white" id="hero-organize-btn">Organize Files</button>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.32);" id="hero-dup-btn">Find Duplicates</button>
+              </div>
+            </div>
+            <div class="ring-gauge" id="storage-health-ring">
+              <div class="ring-gauge-inner">
+                <strong id="storage-health-pct">100%</strong>
+                <span>Clean Files</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="calendar-card">
+            <h3 id="cal-today-label">Today</h3>
+            <div class="cal-strip" id="cal-strip"></div>
+            <div class="cal-events" id="cal-events">
+              <div class="cal-event-item">Ready to scan<span>Select any folder to start</span></div>
+              <div class="cal-event-item">SHA-256 Engine Online<span>Zero auto-delete protection</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Column StatsCard Row (3 Glass + 1 Solid Burgundy Highlight) with Mini Sparklines -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-card-icon" data-icon="file"></div>
+            <div class="kpi-value" id="kpi-files">0</div>
+            <p class="kpi-label">Total files scanned</p>
+            <p class="kpi-trend" id="kpi-folders-meta">0 folders indexed</p>
+            <svg class="sparkline" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline fill="none" stroke="#A83A5E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,24 22,19 42,22 64,12 86,15 118,5"/></svg>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-icon" data-icon="duplicates"></div>
+            <div class="kpi-value" id="kpi-duplicates">0</div>
+            <p class="kpi-label">Duplicate files found</p>
+            <p class="kpi-trend" id="kpi-savings-meta">Potential savings: 0 B</p>
+            <svg class="sparkline" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline fill="none" stroke="#7D1D3F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,20 24,22 46,14 70,18 94,9 118,12"/></svg>
+          </div>
+          <div class="kpi-card wine-kpi">
+            <div class="kpi-card-icon" data-icon="harddrive"></div>
+            <div class="kpi-value" id="kpi-storage">0 B</div>
+            <p class="kpi-label">Total storage used</p>
+            <p class="kpi-trend" id="kpi-last-scan">Last scan: Never</p>
+            <svg class="sparkline" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,25 26,18 52,20 76,10 98,12 118,4"/></svg>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-icon" data-icon="large"></div>
+            <div class="kpi-value" id="kpi-large">0</div>
+            <p class="kpi-label">Large files found</p>
+            <p class="kpi-trend" id="kpi-ops-meta">0 organization runs</p>
+            <svg class="sparkline" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,22 25,17 48,19 72,11 95,14 118,6"/></svg>
+          </div>
+        </div>
+
+        <div class="storage-ribbon" id="storage-ribbon">
+          <div class="ribbon-top">
+            <div class="ribbon-title">Storage Composition</div>
+            <span class="panel-sub tabular" id="ribbon-summary">Scan a folder to visualize live disk distribution</span>
+          </div>
+          <div class="ribbon-bar" id="ribbon-bar">
+            <div class="ribbon-seg" style="flex-grow:1;background:rgba(159,18,57,0.16);"></div>
+          </div>
+          <div class="ribbon-legend" id="ribbon-legend"></div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="quick-action-btn" id="qa-scan">
+            <div class="quick-action-icon" data-icon="search"></div>
+            <div class="quick-action-text"><strong>Scan Folder</strong><span>Index files &amp; storage</span></div>
+          </button>
+          <button class="quick-action-btn" id="qa-organize">
+            <div class="quick-action-icon purple" data-icon="organizer"></div>
+            <div class="quick-action-text"><strong>Organize Files</strong><span>Auto-sort by type</span></div>
+          </button>
+          <button class="quick-action-btn" id="qa-duplicates">
+            <div class="quick-action-icon amber" data-icon="duplicates"></div>
+            <div class="quick-action-text"><strong>Find Duplicates</strong><span>SHA-256 verification</span></div>
+          </button>
+          <button class="quick-action-btn" id="qa-storage">
+            <div class="quick-action-icon emerald" data-icon="storage"></div>
+            <div class="quick-action-text"><strong>Analyze Storage</strong><span>Deep disk breakdown</span></div>
+          </button>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Storage by Category</div>
+              <span class="panel-sub">Bytes distribution</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-dash-category"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">File Count by Category</div>
+              <span class="panel-sub">Images, Docs, Video, Audio &amp; more</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-dash-count"></canvas></div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Top Extensions by Size</div>
+              <span class="panel-sub">Largest file formats</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-dash-ext"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Recent Activity</div>
+              <button class="btn btn-sm" data-goto="history">View All</button>
+            </div>
+            <div class="activity-list" id="dash-activity-list">
+              <div class="empty-state" style="padding: 24px 12px;">
+                <p>No activity yet. Select a folder and click <strong>Scan Folder</strong> to begin.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FILE ORGANIZER -->
+      <section class="page-view" id="page-organizer">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Smart File Organizer</h2>
+            <p>Automatically categorize files safely with live preview, conflict protection, and full undo.</p>
+          </div>
+          <button class="btn btn-sm" id="org-refresh-history">Refresh History</button>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="form-grid" style="grid-template-columns: 2fr 1fr 1fr;">
+            <div>
+              <label class="field-label">Target Folder</label>
+              <div class="folder-picker">
+                <input type="text" class="input" id="org-folder" placeholder="Choose a folder to organize..." />
+                <button class="btn" id="org-browse">Browse</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Organization Mode</label>
+              <select class="select" id="org-mode">
+                <option value="category">By Category (Images, Docs, Videos...)</option>
+                <option value="extension">By File Extension (.PDF, .PNG...)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:12px;">
+              <label class="checkbox-row" style="margin-bottom:10px;">
+                <input type="checkbox" id="org-subfolders" />
+                Include subfolders
+              </label>
+            </div>
+          </div>
+          <div class="flex-between mt-16">
+            <div class="chip-row" style="margin-top:0;" id="org-summary-chips"></div>
+            <div class="flex-gap">
+              <button class="btn btn-cyan" id="org-preview-btn">Preview Changes</button>
+              <button class="btn btn-primary" id="org-apply-btn" disabled>Apply Organization</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="panel-header">
+            <div class="panel-title">Organization Preview</div>
+            <span class="badge badge-cyan" id="org-preview-count">0 files planned</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>File Name</th><th>Category</th><th>Size</th><th>Source Path</th><th>Destination Path</th></tr>
+              </thead>
+              <tbody id="org-preview-body">
+                <tr><td colspan="5" class="text-muted" style="text-align:center;padding:28px;">Select a folder and click <strong>Preview Changes</strong> to inspect every move before applying.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Organization History &amp; Undo</div>
+          </div>
+          <div class="table-wrap" style="max-height:240px;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Date</th><th>Folder</th><th>Mode</th><th>Moved</th><th>Skipped</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="org-history-body">
+                <tr><td colspan="7" class="text-muted" style="text-align:center;padding:20px;">No organization history recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DUPLICATE DETECTOR -->
+      <section class="page-view" id="page-duplicates">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Duplicate File Detector</h2>
+            <p>Two-stage size grouping + SHA-256 content verification. Files are never deleted automatically.</p>
+          </div>
+          <button class="btn btn-sm" id="dup-export-btn">Export Duplicate Report</button>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="form-grid" style="grid-template-columns: 2.2fr 0.8fr auto;">
+            <div>
+              <label class="field-label">Folder to Scan Recursively</label>
+              <div class="folder-picker">
+                <input type="text" class="input" id="dup-folder" placeholder="Select folder to detect duplicates..." />
+                <button class="btn" id="dup-browse">Browse</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Min Size (KB)</label>
+              <input type="number" class="input" id="dup-min-kb" value="0" min="0" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary" id="dup-scan-btn">Find Duplicates</button>
+            </div>
+          </div>
+          <div class="flex-between mt-16">
+            <div class="flex-gap">
+              <span class="badge badge-rose" id="dup-stat-groups">0 groups</span>
+              <span class="badge badge-amber" id="dup-stat-files">0 duplicate files</span>
+              <span class="badge badge-emerald" id="dup-stat-savings">Savings: 0 B</span>
+              <span class="badge badge-cyan" id="dup-stat-selected">0 selected</span>
+            </div>
+            <div class="flex-gap">
+              <button class="btn btn-sm" id="dup-select-extras">Select All Duplicates</button>
+              <button class="btn btn-sm" id="dup-clear-selection">Clear</button>
+              <button class="btn btn-sm btn-cyan" id="dup-move-review">Move to Review Folder</button>
+              <button class="btn btn-sm btn-purple" id="dup-ignore">Ignore Selected</button>
+              <button class="btn btn-sm btn-danger" id="dup-recycle">Move to Recycle Bin</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dup-groups-container">
+          <div class="panel">
+            <div class="empty-state">
+              <div data-icon="duplicates"></div>
+              <h3>Ready to scan for exact duplicates</h3>
+              <p>Select a folder and click <strong>Find Duplicates</strong> to compare files byte-for-byte with SHA-256 hashing.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LARGE FILE FINDER -->
+      <section class="page-view" id="page-large-files">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Large File Finder</h2>
+            <p>Spot space-heavy videos, archives, and installers instantly and reveal their folder location.</p>
+          </div>
+          <button class="btn btn-sm" id="large-export-btn">Export Report</button>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="form-grid" style="grid-template-columns: 2fr 0.7fr auto;">
+            <div>
+              <label class="field-label">Folder Path</label>
+              <div class="folder-picker">
+                <input type="text" class="input" id="large-folder" placeholder="Select folder to inspect..." />
+                <button class="btn" id="large-browse">Browse</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Custom Size (MB)</label>
+              <input type="number" class="input" id="large-custom-mb" value="10" min="1" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary" id="large-scan-btn">Find Large Files</button>
+            </div>
+          </div>
+          <div class="chip-row" id="large-presets">
+            <button class="chip-btn active" data-mb="10">&gt; 10 MB</button>
+            <button class="chip-btn" data-mb="50">&gt; 50 MB</button>
+            <button class="chip-btn" data-mb="100">&gt; 100 MB</button>
+            <button class="chip-btn" data-mb="500">&gt; 500 MB</button>
+            <button class="chip-btn" data-mb="1024">&gt; 1 GB</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Large Files Found</div>
+            <span class="badge badge-amber" id="large-count-badge">0 files | 0 B</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>File Name</th><th>Size</th><th>Category</th><th>Modified</th><th>Full Path</th><th>Action</th></tr>
+              </thead>
+              <tbody id="large-body">
+                <tr><td colspan="6" class="text-muted" style="text-align:center;padding:28px;">Select a folder and size threshold to find large files.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. STORAGE ANALYZER -->
+      <section class="page-view" id="page-storage">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Storage Analyzer</h2>
+            <p>Interactive breakdown of categories, extensions, top subfolders, and duplicate footprint.</p>
+          </div>
+          <div class="page-actions">
+            <div class="folder-picker" style="width: 340px;">
+              <input type="text" class="input" id="storage-folder" placeholder="Folder to analyze..." />
+              <button class="btn btn-sm" id="storage-browse">Browse</button>
+            </div>
+            <button class="btn btn-primary" id="storage-analyze-btn">Analyze Storage</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Total Folder Size</span></div><div class="kpi-value" id="st-total-size">0 B</div></div>
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Total Files</span></div><div class="kpi-value" id="st-total-files">0</div></div>
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Subfolders</span></div><div class="kpi-value" id="st-total-folders">0</div></div>
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Duplicate Storage</span></div><div class="kpi-value text-rose" id="st-dup-size">0 B</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Storage Distribution by Category</div></div>
+            <div class="chart-box"><canvas id="chart-storage-cat"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Top Subfolders by Size</div></div>
+            <div class="chart-box"><canvas id="chart-storage-folders"></canvas></div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Extension Statistics</div></div>
+            <div class="table-wrap" style="max-height:280px;">
+              <table class="data-table">
+                <thead><tr><th>Extension</th><th>Files</th><th>Total Size</th><th>Share</th></tr></thead>
+                <tbody id="st-ext-body"><tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px;">Run analysis to see extension stats.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Largest Files in Folder</div></div>
+            <div class="table-wrap" style="max-height:280px;">
+              <table class="data-table">
+                <thead><tr><th>File</th><th>Category</th><th>Size</th><th>Action</th></tr></thead>
+                <tbody id="st-largest-body"><tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px;">Run analysis to inspect largest files.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ADVANCED FILE SEARCH -->
+      <section class="page-view" id="page-search">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Advanced File Search</h2>
+            <p>Search recursively by name, extension, category, size range, and modified date.</p>
+          </div>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="form-grid" style="grid-template-columns: 2fr 1fr 1fr;">
+            <div>
+              <label class="field-label">Search Folder</label>
+              <div class="folder-picker">
+                <input type="text" class="input" id="search-folder" placeholder="Select folder to search..." />
+                <button class="btn" id="search-browse">Browse</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">File Name Contains</label>
+              <input type="text" class="input" id="search-query" placeholder="e.g. report, photo, invoice..." />
+            </div>
+            <div>
+              <label class="field-label">Extension</label>
+              <input type="text" class="input" id="search-ext" placeholder="e.g. .pdf, .mp4" />
+            </div>
+          </div>
+          <div class="form-grid mt-12">
+            <div>
+              <label class="field-label">Category</label>
+              <select class="select" id="search-cat">
+                <option value="All">All Categories</option>
+                <option value="Images">Images</option>
+                <option value="Documents">Documents</option>
+                <option value="Videos">Videos</option>
+                <option value="Audio">Audio</option>
+                <option value="Archives">Archives</option>
+                <option value="Code">Code</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+            <div><label class="field-label">Min Size (MB)</label><input type="number" class="input" id="search-min-mb" placeholder="0" min="0" step="0.1" /></div>
+            <div><label class="field-label">Max Size (MB)</label><input type="number" class="input" id="search-max-mb" placeholder="Any" min="0" step="0.1" /></div>
+            <div><label class="field-label">Modified From</label><input type="date" class="input" id="search-date-from" /></div>
+            <div><label class="field-label">Modified To</label><input type="date" class="input" id="search-date-to" /></div>
+            <div>
+              <label class="field-label">Sort By</label>
+              <select class="select" id="search-sort">
+                <option value="size:desc">Largest First</option>
+                <option value="size:asc">Smallest First</option>
+                <option value="modified:desc">Newest Modified</option>
+                <option value="modified:asc">Oldest Modified</option>
+                <option value="name:asc">Name (A–Z)</option>
+                <option value="name:desc">Name (Z–A)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex-between mt-16">
+            <span class="badge badge-cyan" id="search-count-badge">0 matches</span>
+            <button class="btn btn-primary" id="search-run-btn">Search Files</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Category</th><th>Extension</th><th>Size</th><th>Modified</th><th>Folder</th><th>Action</th></tr></thead>
+              <tbody id="search-body">
+                <tr><td colspan="7" class="text-muted" style="text-align:center;padding:28px;">Configure your filters and click <strong>Search Files</strong>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. BULK RENAMER -->
+      <section class="page-view" id="page-renamer">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Bulk File Renamer</h2>
+            <p>Add prefixes, suffixes, text replacement, and sequential numbering with conflict detection and undo.</p>
+          </div>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="form-grid" style="grid-template-columns: 2fr 1fr;">
+            <div>
+              <label class="field-label">Target Folder</label>
+              <div class="folder-picker">
+                <input type="text" class="input" id="ren-folder" placeholder="Select folder containing files..." />
+                <button class="btn" id="ren-browse">Browse</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Extension Filter (optional)</label>
+              <input type="text" class="input" id="ren-ext" placeholder="e.g. .jpg, .png" />
+            </div>
+          </div>
+          <div class="form-grid mt-12">
+            <div><label class="field-label">Prefix</label><input type="text" class="input" id="ren-prefix" placeholder="e.g. Project_" /></div>
+            <div><label class="field-label">Suffix</label><input type="text" class="input" id="ren-suffix" placeholder="e.g. _final" /></div>
+            <div><label class="field-label">Find Text</label><input type="text" class="input" id="ren-find" placeholder="Text to replace..." /></div>
+            <div><label class="field-label">Replace With</label><input type="text" class="input" id="ren-replace" placeholder="Replacement..." /></div>
+          </div>
+          <div class="form-grid mt-12" style="align-items:end;">
+            <label class="checkbox-row" style="margin-bottom:9px;">
+              <input type="checkbox" id="ren-numbering" />
+              Add sequential numbering
+            </label>
+            <div><label class="field-label">Start Number</label><input type="number" class="input" id="ren-start" value="1" min="0" /></div>
+            <div><label class="field-label">Digit Padding</label><input type="number" class="input" id="ren-pad" value="3" min="1" max="6" /></div>
+            <div><label class="field-label">Separator</label><input type="text" class="input" id="ren-sep" value="_" /></div>
+          </div>
+          <div class="flex-between mt-16">
+            <div class="flex-gap">
+              <span class="badge badge-cyan" id="ren-stat-changed">0 changes</span>
+              <span class="badge badge-rose" id="ren-stat-conflicts">0 conflicts</span>
+            </div>
+            <div class="flex-gap">
+              <button class="btn btn-cyan" id="ren-preview-btn">Preview Rename</button>
+              <button class="btn btn-primary" id="ren-apply-btn" disabled>Apply Rename</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="panel-header"><div class="panel-title">Rename Preview</div></div>
+          <div class="table-wrap" style="max-height:300px;">
+            <table class="data-table">
+              <thead><tr><th>Original Name</th><th>New Name</th><th>Status</th></tr></thead>
+              <tbody id="ren-preview-body"><tr><td colspan="3" class="text-muted" style="text-align:center;padding:24px;">Click <strong>Preview Rename</strong> to verify new filenames safely.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Rename History &amp; Undo</div></div>
+          <div class="table-wrap" style="max-height:200px;">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Folder</th><th>Files Renamed</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="ren-history-body"><tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px;">No bulk renames yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. BACKUP MANAGER -->
+      <section class="page-view" id="page-backup">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Backup Manager</h2>
+            <p>Create timestamped safe backups and restore files without silently overwriting existing data.</p>
+          </div>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+            <div>
+              <label class="field-label">Source Directory</label>
+              <div class="folder-picker">
+                <input type="text" class="input" id="bak-source" placeholder="Folder to back up..." />
+                <button class="btn" id="bak-source-browse">Browse</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Backup Destination Directory</label>
+              <div class="folder-picker">
+                <input type="text" class="input" id="bak-dest" placeholder="Where to store timestamped backup..." />
+                <button class="btn" id="bak-dest-browse">Browse</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-between mt-16">
+            <span class="panel-sub">Backups are saved into <span class="mono">FileSense_Backup_&lt;Folder&gt;_YYYYMMDD_HHMMSS</span></span>
+            <button class="btn btn-primary" id="bak-start-btn">Create Backup</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Backup History &amp; Restore</div>
+            <button class="btn btn-sm" id="bak-refresh-btn">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Source</th><th>Backup Folder</th><th>Files</th><th>Size</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="bak-history-body"><tr><td colspan="7" class="text-muted" style="text-align:center;padding:24px;">No backups created yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. REPORTS -->
+      <section class="page-view" id="page-reports">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Report Generator</h2>
+            <p>Export branded FileSense AI reports in Excel (.xlsx), CSV, or PDF format.</p>
+          </div>
+          <button class="btn btn-sm" id="rep-refresh-btn">Refresh Saved Reports</button>
+        </div>
+
+        <div class="reports-grid">
+          <div class="report-card">
+            <h4>Scan Summary Report</h4>
+            <p>Total files, folders, storage totals, and per-category breakdown from your latest scan.</p>
+            <div class="report-btn-row">
+              <button class="btn btn-sm btn-success" data-report="scan_summary" data-fmt="xlsx">Excel</button>
+              <button class="btn btn-sm btn-cyan" data-report="scan_summary" data-fmt="csv">CSV</button>
+              <button class="btn btn-sm btn-purple" data-report="scan_summary" data-fmt="pdf">PDF</button>
+            </div>
+          </div>
+          <div class="report-card">
+            <h4>Duplicate Files Report</h4>
+            <p>Exact duplicate groups, SHA-256 digests, paths, and recoverable disk space.</p>
+            <div class="report-btn-row">
+              <button class="btn btn-sm btn-success" data-report="duplicates" data-fmt="xlsx">Excel</button>
+              <button class="btn btn-sm btn-cyan" data-report="duplicates" data-fmt="csv">CSV</button>
+              <button class="btn btn-sm btn-purple" data-report="duplicates" data-fmt="pdf">PDF</button>
+            </div>
+          </div>
+          <div class="report-card">
+            <h4>Storage Extension Report</h4>
+            <p>File count and storage usage grouped by file extension.</p>
+            <div class="report-btn-row">
+              <button class="btn btn-sm btn-success" data-report="storage" data-fmt="xlsx">Excel</button>
+              <button class="btn btn-sm btn-cyan" data-report="storage" data-fmt="csv">CSV</button>
+              <button class="btn btn-sm btn-purple" data-report="storage" data-fmt="pdf">PDF</button>
+            </div>
+          </div>
+          <div class="report-card">
+            <h4>Organization History</h4>
+            <p>Audit log of every smart file organization run, moved counts, and undo state.</p>
+            <div class="report-btn-row">
+              <button class="btn btn-sm btn-success" data-report="organization" data-fmt="xlsx">Excel</button>
+              <button class="btn btn-sm btn-cyan" data-report="organization" data-fmt="csv">CSV</button>
+              <button class="btn btn-sm btn-purple" data-report="organization" data-fmt="pdf">PDF</button>
+            </div>
+          </div>
+          <div class="report-card">
+            <h4>Large Files Report</h4>
+            <p>All files &ge; 10 MB in your last scanned directory, sorted largest first.</p>
+            <div class="report-btn-row">
+              <button class="btn btn-sm btn-success" data-report="large_files" data-fmt="xlsx">Excel</button>
+              <button class="btn btn-sm btn-cyan" data-report="large_files" data-fmt="csv">CSV</button>
+              <button class="btn btn-sm btn-purple" data-report="large_files" data-fmt="pdf">PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Generated Reports</div></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Filename</th><th>Format</th><th>Size</th><th>Actions</th></tr></thead>
+              <tbody id="rep-list-body"><tr><td colspan="4" class="text-muted" style="text-align:center;padding:24px;">No reports exported yet. Click any format button above to generate one.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. ACTIVITY HISTORY -->
+      <section class="page-view" id="page-history">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Activity History</h2>
+            <p>Complete timeline of scans, organizations, duplicate actions, renames, backups, and exports.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-sm" id="hist-refresh-btn">Refresh</button>
+            <button class="btn btn-sm btn-danger" id="hist-clear-btn">Clear All History</button>
+          </div>
+        </div>
+
+        <div class="panel mb-16">
+          <div class="panel-header"><div class="panel-title">Recent Activity Log</div></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Timestamp</th><th>Type</th><th>Action</th><th>Details</th><th>Folder</th></tr></thead>
+              <tbody id="hist-activity-body"><tr><td colspan="5" class="text-muted" style="text-align:center;padding:24px;">No activity recorded yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Scan History</div></div>
+          <div class="table-wrap" style="max-height:240px;">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Folder</th><th>Files</th><th>Folders</th><th>Total Size</th><th>Large Files</th></tr></thead>
+              <tbody id="hist-scans-body"><tr><td colspan="6" class="text-muted" style="text-align:center;padding:20px;">No scans recorded yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. SETTINGS -->
+      <section class="page-view" id="page-settings">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>Settings</h2>
+            <p>Customize appearance, default directories, safety rules, and scan preferences.</p>
+          </div>
+          <button class="btn btn-primary" id="set-save-btn">Save Settings</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Appearance &amp; Workspace</div></div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Color Theme</strong><span>Switch between Dark Navy and Light mode</span></div>
+              <select class="select" id="set-theme" style="width:165px;">
+                <option value="light">Rose &amp; Wine</option>
+                <option value="dark">Deep Wine Dark</option>
+              </select>
+            </div>
+            <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+              <div class="setting-info"><strong>Default Folder</strong><span>Pre-filled across scanner and tools</span></div>
+              <div class="folder-picker">
+                <input type="text" class="input" id="set-default-folder" placeholder="Optional default folder..." />
+                <button class="btn btn-sm" id="set-browse">Browse</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Large File Threshold (MB)</strong><span>Default cutoff for dashboard large files</span></div>
+              <input type="number" class="input" id="set-large-mb" style="width:100px;" min="1" value="50" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Safety &amp; Preferences</div></div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Confirm Before Recycle / Delete</strong><span>Ask for confirmation before moving duplicates</span></div>
+              <label class="toggle"><input type="checkbox" id="set-confirm-delete" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Skip Hidden Files &amp; Folders</strong><span>Ignore dotfiles like .git and .env during scans</span></div>
+              <label class="toggle"><input type="checkbox" id="set-skip-hidden" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Include Subfolders by Default</strong><span>Default option for Smart File Organizer</span></div>
+              <label class="toggle"><input type="checkbox" id="set-org-subfolders" /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Default Organization Mode</strong><span>Category buckets or extension folders</span></div>
+              <select class="select" id="set-org-mode" style="width:150px;">
+                <option value="category">By Category</option>
+                <option value="extension">By Extension</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mt-16">
+          <div class="panel-header"><div class="panel-title">Data Storage &amp; Maintenance</div></div>
+          <div class="setting-row">
+            <div class="setting-info"><strong>Application Data Directory</strong><span class="mono" id="set-data-dir">Loading...</span></div>
+            <button class="btn btn-sm" id="set-open-data">Open Folder</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><strong>SQLite Database</strong><span class="mono" id="set-db-path">Loading...</span></div>
+            <button class="btn btn-sm btn-danger" id="set-clear-history">Clear History</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. ABOUT -->
+      <section class="page-view" id="page-about">
+        <div class="page-header">
+          <div class="page-title-block">
+            <h2>About FileSense AI</h2>
+            <p>Application details, architecture, and developer credits.</p>
+          </div>
+        </div>
+
+        <div class="about-hero">
+          <img src="assets/images/logo.svg" alt="FileSense AI Logo" />
+          <div>
+            <h2>FileSense AI</h2>
+            <p style="font-size:15px;color:var(--text-primary);margin-top:4px;">Intelligent File Management &amp; Storage Optimization</p>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:6px;">Version <strong>1.0.0</strong> &bull; Developed by <strong>Mashal Khan</strong> &bull; Windows 10 &amp; Windows 11</p>
+          </div>
+        </div>
+
+        <div class="about-meta-grid">
+          <div class="panel"><div class="panel-title mb-12">Frontend Stack</div><p class="panel-sub">HTML5, CSS3 glassmorphism UI, JavaScript ES6+, Chart.js visualizations, and offline crisp SVG iconography.</p></div>
+          <div class="panel"><div class="panel-title mb-12">Backend Engine</div><p class="panel-sub">Python 3, Flask REST API (loopback-only with per-session token), SQLite (WAL), SHA-256 hashing, Pandas, OpenPyXL, and ReportLab.</p></div>
+          <div class="panel"><div class="panel-title mb-12">Desktop Shell</div><p class="panel-sub">Electron with contextIsolation enabled, nodeIntegration disabled, preload IPC bridge, and PyInstaller-packaged Python executable.</p></div>
+          <div class="panel"><div class="panel-title mb-12">Safety Guarantees</div><p class="panel-sub">Never overwrites existing files silently, never auto-deletes duplicates, validates paths against traversal, and supports full Undo.</p></div>
+        </div>
+
+        <div class="panel mt-16">
+          <div class="panel-header"><div class="panel-title">Runtime Diagnostics</div></div>
+          <div class="form-grid">
+            <div><span class="field-label">Version</span><strong id="about-version">1.0.0</strong></div>
+            <div><span class="field-label">Developer</span><strong>Mashal Khan</strong></div>
+            <div><span class="field-label">Python Engine</span><strong id="about-python">Detecting...</strong></div>
+            <div><span class="field-label">Platform</span><strong id="about-platform">Windows</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-card">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-message">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn" id="modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/icons.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/organizer.js"></script>
+  <script src="js/duplicates.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/renamer.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

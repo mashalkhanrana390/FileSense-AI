@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="hexBg" x1="16" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1326"/>
+      <stop offset="55%" stop-color="#060a14"/>
+      <stop offset="100%" stop-color="#110c24"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="14" y1="12" x2="114" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="48%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="sliceTop" x1="28" y1="24" x2="100" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="sliceMid" x1="28" y1="48" x2="100" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="sliceBot" x1="28" y1="72" x2="100" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Precision Hexagon -->
+  <polygon points="64,6 114,35 114,93 64,122 14,93 14,35" fill="url(#hexBg)" stroke="url(#rimGrad)" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Inner Subtle Architectural Frame -->
+  <polygon points="64,16 105,40 105,88 64,112 23,88 23,40" fill="none" stroke="#22d3ee" stroke-opacity="0.16" stroke-width="1.5"/>
+
+  <!-- Three Isometric Data Strata Slices (File Organization + Deduplication) -->
+  <polygon points="64,29 94,45 64,61 34,45" fill="url(#sliceTop)" opacity="0.95"/>
+  <polygon points="64,48 94,64 64,80 34,64" fill="url(#sliceMid)" opacity="0.92"/>
+  <polygon points="64,67 94,83 64,99 34,83" fill="url(#sliceBot)" opacity="0.88"/>
+
+  <!-- Converging Optical Core (The 'Sense' Intelligence Nexus) -->
+  <polygon points="64,46 78,64 64,82 50,64" fill="#04070f" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="64,53 72,64 64,75 56,64" fill="url(#rimGrad)"/>
+  <circle cx="64" cy="64" r="3.4" fill="#f8fafc"/>
+</svg>
