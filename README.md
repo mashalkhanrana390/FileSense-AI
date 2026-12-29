@@ -15,8 +15,25 @@
 ![Electron](https://img.shields.io/badge/Electron-Desktop-2A0F19?style=for-the-badge&logo=electron&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-REST%20API-7D1D3F?style=for-the-badge&logo=flask&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-059669?style=for-the-badge)
+![Release](https://img.shields.io/github/v/release/mashalkhanrana390/FileSense-AI?style=for-the-badge&color=7D1D3F)
+![Downloads](https://img.shields.io/github/downloads/mashalkhanrana390/FileSense-AI/total?style=for-the-badge&color=A83A5E)
+
+### [Download FileSense AI for Windows (Latest Release)](https://github.com/mashalkhanrana390/FileSense-AI/releases/latest)
 
 </div>
+
+---
+
+## Download Windows EXE (No Python or Node.js Required)
+
+Get the ready-to-run Windows 10 / 11 builds from the [**GitHub Releases**](https://github.com/mashalkhanrana390/FileSense-AI/releases/latest) page:
+
+| Package | Description |
+|---------|-------------|
+| **`FileSense-AI-Setup.exe`** | Full Windows NSIS Installer with Desktop & Start Menu shortcuts and custom icon. |
+| **`FileSense-AI-Portable.exe`** | Standalone Portable EXE — run directly without installation. |
+
+> Application data, SQLite database, logs, and exported reports are saved automatically in `%APPDATA%\FileSense AI\`.
 
 ---
 
